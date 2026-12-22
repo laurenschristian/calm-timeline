@@ -1,0 +1,142 @@
+/* Each option is a token in <html data-calm>. With no token, no rule matches and X looks like X. */
+
+/* Ads have a "-promoted" label, or a plain link before the More button where posts have a timestamp link.
+   The list keeps the first measured height, so items collapse to 1px. 0px triggers a 400px estimate. */
+html[data-calm~="hide-ads"] main li[data-index]:is(:has([id$="-promoted"]), :has(article div > a:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"])),
+html[data-calm~="hide-suggestions"] main li[data-index]:has([data-who-to-follow], a[href^="/i/topics/"], a[href^="/i/connect_people"]) {
+  height: 1px !important;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* Layout. X shows its icon rail well below 1024px, so zoomed and half-size windows get this too. */
+@media (min-width: 700px) {
+  html[data-calm~="center"]:has(main[class*="max-w-(--x-main-column-width)"]) {
+    & [class*="--x-main-column-width:"] {
+      --x-main-column-width: var(--calm-width, 700px);
+      max-width: none;
+    }
+    & div:has(> div > [data-rail-overflow]) {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: 20;
+    }
+    & :is(div:has(> main), div:has(> div > main)) {
+      display: block;
+      width: 100%;
+      max-width: none;
+    }
+    & main {
+      --x-timeline-max-width: 100%;
+      width: var(--x-main-column-width);
+      max-width: calc(100% - var(--calm-nav));
+      margin-inline: max(var(--calm-nav), calc((100% - var(--x-main-column-width)) / 2)) auto;
+    }
+  }
+  html[data-calm] {
+    --calm-nav: 72px;
+  }
+  html[data-calm~="center"] main ~ aside {
+    position: fixed;
+    top: 0;
+    inset-inline-end: 0;
+    z-index: 10;
+  }
+}
+
+/* X opens the navigation to 256px from this width */
+@media (min-width: 1280px) {
+  html[data-calm~="labels-always"] {
+    --calm-nav: 256px;
+  }
+}
+
+/* Right sidebar */
+html[data-calm~="hide-sidebar"] main ~ aside > div > div:first-child:not(:has(form[role="search"])),
+html[data-calm~="hide-sidebar"]:not([data-calm~="keep-trends"]) main ~ aside > div > div > :is(section, nav),
+html[data-calm~="hide-sidebar"][data-calm~="keep-trends"] main ~ aside > div > div > :is(section:not(:has(a[href^="/explore"])), nav),
+html[data-calm~="hide-search"] main ~ aside form[role="search"],
+html[data-calm~="hide-suggestions"] main ~ aside section:has([data-who-to-follow]) {
+  display: none;
+}
+
+/* Navigation */
+html[data-calm~="labels-never"] div:has(> [data-rail-overflow]),
+html[data-calm~="labels-hover"] div:has(> [data-rail-overflow]):not(:hover) {
+  --x-sidebar-open: 0;
+}
+html[data-calm~="labels-hover"] div:has(> [data-rail-overflow]):hover {
+  background: var(--x-bg-primary);
+}
+html[data-calm~="nav-center"] [data-rail-overflow] {
+  justify-content: center;
+}
+html[data-calm~="hide-post-button"] #sidebar-compose-post {
+  visibility: hidden;
+}
+html[data-calm~="hide-logo"] div:has(> [data-rail-overflow]) > :first-child:not([data-rail-overflow]),
+html[data-calm~="hide-badges"] div:has(> [data-rail-overflow]) button[data-slot="xds-menu-trigger"] .bg-btn-brand,
+html[data-calm~="hide-badges"] [data-rail-overflow] nav a span[aria-hidden="true"].relative > :not(:first-child),
+html[data-calm~="nav-home"] [data-rail-overflow] nav > a[href="/home"],
+html[data-calm~="nav-explore"] [data-rail-overflow] nav > a[href="/explore"],
+html[data-calm~="nav-notifications"] [data-rail-overflow] nav > a[href="/notifications"],
+html[data-calm~="nav-chat"] [data-rail-overflow] nav > a:is([href="/i/chat"], [href^="/messages"]),
+html[data-calm~="nav-grok"] [data-rail-overflow] nav > a[href^="/i/grok"],
+html[data-calm~="nav-premium"] [data-rail-overflow] nav > a[href^="/i/premium"],
+html[data-calm~="nav-bookmarks"] [data-rail-overflow] nav > a:is([href="/i/history"], [href^="/i/bookmarks"]),
+html[data-calm~="nav-calls"] [data-rail-overflow] nav > a[href="/i/calls"],
+html[data-calm~="nav-money"] [data-rail-overflow] nav > a[href="/i/money"],
+html[data-calm~="nav-articles"] [data-rail-overflow] nav > a[href="/compose/articles"],
+html[data-calm~="nav-studio"] [data-rail-overflow] nav > a[href*="/studio"],
+html[data-calm~="nav-profile"] [data-rail-overflow] nav > a:has(svg[data-icon="icon-person"]) {
+  display: none;
+}
+
+/* Launchers in the corner. An open window stays visible. */
+html[data-calm~="hide-grok-dock"] [data-slot="xds-dock-window"][data-closed]:has(> [data-slot="xds-dock-launcher"] svg[data-icon="icon-logo-grok"]),
+html[data-calm~="hide-chat-dock"] [data-slot="xds-dock-window"][data-closed]:not(:has(> [data-slot="xds-dock-launcher"] svg[data-icon="icon-logo-grok"])) {
+  display: none;
+}
+
+/* Timeline */
+html[data-calm~="hide-tabs"][data-calm-page="home"] main header [data-orientation="horizontal"]:has([role="tablist"]) {
+  display: none;
+}
+html[data-calm~="unstick-header"] main header[data-page-header] {
+  position: static;
+}
+html[data-calm~="hide-column-borders"] main {
+  border-inline-color: transparent;
+}
+html[data-calm~="hide-post-borders"] main li[data-index] > * {
+  border-bottom-color: transparent;
+}
+
+/* Counts */
+html[data-calm~="hide-views"] main article a[href$="/analytics"],
+html[data-calm~="hide-views"] [role="group"] > :is(div:has(> a[href$="/analytics"]), [data-engagement-action="generic"]),
+html[data-calm~="hide-grok-posts"] main article button:has(svg[data-icon="icon-logo-grok"]),
+html[data-calm~="hide-reposts"] main a:is([href$="/retweets"], [href$="/quotes"]),
+html[data-calm~="hide-likes"] main a[href$="/likes"][href*="/status/"],
+html[data-calm~="hide-follows"] a:is([href$="/following"], [href$="/followers"], [href$="/verified_followers"]) {
+  display: none;
+}
+html[data-calm~="hide-replies"] [data-engagement-action="reply"] span[dir],
+html[data-calm~="hide-reposts"] [data-engagement-action="retweet"] span[dir],
+html[data-calm~="hide-likes"] [data-engagement-action="like"] span[dir] {
+  visibility: hidden;
+}
+
+/* Zen writer */
+html[data-calm~="zen"][data-calm-page="home"] :is(div:has(> div > [data-rail-overflow]), aside, main header, [data-slot="xds-dock"]),
+html[data-calm~="zen"][data-calm-page="home"] main > div:first-child > :not([data-composer]) {
+  display: none;
+}
+html[data-calm~="zen"][data-calm-page="home"] main {
+  padding-top: 3vh;
+  border-color: transparent;
+}
+html[data-calm~="zen"][data-calm-page="home"] main textarea {
+  min-height: 40vh;
+}

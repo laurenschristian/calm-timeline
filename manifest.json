@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Calm Timeline",
+  "version": "1.0.0",
+  "description": "A quieter X: no ads, no clutter, a timeline at the width you like.",
+  "minimum_chrome_version": "123",
+  "permissions": ["storage"],
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_title": "Calm Timeline", "default_popup": "popup/popup.html" },
+  "commands": {
+    "toggle": {
+      "suggested_key": { "default": "Alt+Shift+C" },
+      "description": "Turn Calm Timeline on or off"
+    }
+  },
+  "background": { "service_worker": "src/background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*", "https://mobile.x.com/*"],
+      "css": ["src/calm.css"],
+      "js": ["src/settings.js", "src/content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

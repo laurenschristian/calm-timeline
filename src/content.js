@@ -1,0 +1,102 @@
+(() => {
+  const { defaults, clean, tokens } = globalThis.Calm;
+  const root = document.documentElement;
+  let state = { ...defaults, enabled: false };
+
+  const AD =
+    'main li[data-index]:is(:has([id$="-promoted"]), :has(article div > a:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"]))';
+  const LAYOUT = "[data-rail-overflow] nav";
+  const FOLLOWING = 'main header [data-pinned-timeline="following"]';
+
+  const setAttr = (name, value) => {
+    if (root.getAttribute(name) !== value) root.setAttribute(name, value);
+  };
+
+  const apply = () => {
+    setAttr("data-calm", tokens(state));
+    setAttr("data-calm-page", location.pathname === "/home" ? "home" : "other");
+    const width = `${state.width}px`;
+    if (root.style.getPropertyValue("--calm-width") !== width) root.style.setProperty("--calm-width", width);
+  };
+
+  const applyCustomCss = () => {
+    let style = document.getElementById("calm-custom");
+    const css = state.enabled ? state.customCss : "";
+    if (!css) return style?.remove();
+    if (!style) {
+      style = Object.assign(document.createElement("style"), { id: "calm-custom" });
+      (document.head ?? root).append(style);
+    }
+    if (style.textContent !== css) style.textContent = css;
+  };
+
+  // X opens For You on each load and ignores clicks until it is ready, so retry until Following is active.
+  // A real click or key press by the user ends this: their choice wins.
+  let tries = 0;
+  let followingDone = false;
+  const openFollowing = () => {
+    if (followingDone || !state.enabled || !state.following || location.pathname !== "/home") return;
+    const tab = document.querySelector(FOLLOWING);
+    if (tab?.getAttribute("aria-selected") === "true" || tries >= 20) {
+      followingDone = true;
+      return;
+    }
+    if (tab) {
+      tries++;
+      tab.click();
+    }
+    setTimeout(openFollowing, 400);
+  };
+  for (const type of ["pointerdown", "keydown"]) {
+    addEventListener(type, (e) => (followingDone ||= e.isTrusted), { capture: true, passive: true });
+  }
+
+  // X restores its own title at once, so a rewrite loops forever. The browser shows the first <title>,
+  // so ours goes in front and X keeps full control of its own.
+  let ours = null;
+  const cleanTitle = () => {
+    const theirs = [...document.querySelectorAll("head > title")].find((t) => t !== ours);
+    if (!state.enabled || !state["hide-title-count"] || !theirs) return void (ours = ours?.remove());
+    ours ??= document.createElement("title");
+    const text = theirs.textContent.replace(/^\(\d+\+?\) /, "");
+    if (ours.textContent !== text) ours.textContent = text;
+    if (document.querySelector("head > title") !== ours) document.head.prepend(ours);
+  };
+
+  let queued = false;
+  const tick = () => {
+    if (queued) return;
+    queued = true;
+    setTimeout(() => {
+      queued = false;
+      apply();
+      cleanTitle();
+    }, 100);
+  };
+
+  const refresh = () => {
+    apply();
+    applyCustomCss();
+    tick();
+  };
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local") return;
+    for (const [id, { newValue }] of Object.entries(changes)) {
+      Object.assign(state, newValue === undefined ? { [id]: defaults[id] } : clean({ [id]: newValue }));
+    }
+    refresh();
+  });
+
+  chrome.runtime.onMessage.addListener((message, _sender, reply) => {
+    if (message !== "status") return;
+    reply({ known: !!document.querySelector(LAYOUT), ads: state["hide-ads"] ? document.querySelectorAll(AD).length : 0 });
+  });
+
+  chrome.storage.local.get(null).then((stored) => {
+    state = { ...defaults, ...clean(stored) };
+    refresh();
+    openFollowing();
+    new MutationObserver(tick).observe(root, { childList: true, subtree: true });
+  });
+})();

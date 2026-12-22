@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- The parts of X's page that Calm Timeline depends on, with invented content. -->
+<html data-app-version="test">
+  <head>
+    <title>(3) Home / X</title>
+    <style>
+      .frame { display: grid; grid-template-columns: 256px 600px 1fr; }
+    </style>
+  </head>
+  <body>
+    <div class="[--x-main-column-width:600px]">
+      <div class="frame">
+        <div>
+          <div id="rail">
+            <div><a href="/home">X</a></div>
+            <div data-rail-overflow>
+              <nav>
+                <a href="/home">Home</a><a href="/explore">Explore</a><a href="/i/grok">Grok</a><a href="/i/money">Money</a>
+              </nav>
+              <a id="sidebar-compose-post" href="/compose/post">Post</a>
+            </div>
+          </div>
+        </div>
+        <main class="max-w-(--x-main-column-width)">
+          <div>
+            <header data-page-header style="position: sticky; top: 0">
+              <div data-orientation="horizontal">
+                <div role="tablist">
+                  <button role="tab" data-pinned-timeline="for-you" aria-selected="true">For you</button>
+                  <button role="tab" data-pinned-timeline="following" aria-selected="false">Following</button>
+                </div>
+              </div>
+            </header>
+            <div data-composer="v2"><textarea></textarea></div>
+            <div>
+              <ul>
+                <li data-index="0" id="post">
+                  <div role="article"><article>
+                    <div><a href="/a/status/1"><time>1m</time></a><button data-slot="xds-menu-trigger">More</button></div>
+                    <div role="group">
+                      <div data-engagement-action="reply"><button>r<span dir="ltr">12</span></button></div>
+                      <div data-engagement-action="like"><button>l<span dir="ltr">34</span></button></div>
+                    </div>
+                    <button id="grok-post"><svg data-icon="icon-logo-grok"></svg>Grok</button>
+                    <a id="views" href="/a/status/1/analytics">56 Views</a>
+                  </article></div>
+                </li>
+                <li data-index="1" id="ad-label"><div role="article"><article><span id="_r_1_-promoted">Ad</span>Buy this</article></div></li>
+                <li data-index="2" id="ad-link">
+                  <div role="article"><article><div><a href="https://ads.example">Ad</a><button data-slot="xds-menu-trigger">More</button></div></article></div>
+                </li>
+                <li data-index="3" id="who"><div data-who-to-follow>Who to follow</div></li>
+              </ul>
+            </div>
+          </div>
+        </main>
+        <aside><div><div></div><div>
+          <div><form role="search"><input /></form></div>
+          <section id="trends"><a href="/explore">Trends</a></section>
+          <section id="upsell">Premium</section>
+        </div></div></aside>
+      </div>
+    </div>
+    <div data-slot="xds-dock">
+      <div data-slot="xds-dock-window" data-closed id="grok-dock"><button data-slot="xds-dock-launcher"><svg data-icon="icon-logo-grok"></svg>G</button></div>
+      <div data-slot="xds-dock-window" data-closed id="chat-dock"><button data-slot="xds-dock-launcher"><svg data-icon="icon-chat"></svg>C</button></div>
+    </div>
+    <script>
+      // Like X, ignore clicks until the app is ready.
+      setTimeout(() => {
+        const tabs = [...document.querySelectorAll("[role=tab]")];
+        for (const tab of tabs) tab.onclick = () => tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+      }, 700);
+    </script>
+  </body>
+</html>

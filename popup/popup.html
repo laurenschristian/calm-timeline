@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Calm Timeline</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Calm Timeline</h1>
+        <p id="status" role="status">Checking this tab</p>
+      </div>
+      <input type="checkbox" class="switch" id="enabled" aria-label="Calm Timeline on or off" />
+    </header>
+    <main id="groups"></main>
+    <footer>
+      <button type="button" id="export">Export</button>
+      <button type="button" id="import">Import</button>
+      <button type="button" id="reset">Reset</button>
+      <input type="file" id="file" accept="application/json" hidden />
+    </footer>
+    <script src="../src/settings.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
