@@ -14,7 +14,8 @@ X rewrote its web app in 2026, and many older cleanup extensions stopped working
 - Hides the right sidebar (you can keep trends or search)
 - Hides view, reply, repost, like and follower counts, each with its own switch
 - Hides the Grok button, the Grok launcher and the chat launcher
-- Shows navigation labels always, on hover or never, and hides any link you do not use
+- Removes any side item: point at it and click the ×. Undo is right there, and the popup brings items back
+- Centers the navigation, and shows its labels always, on hover or never
 - Zen writer: Home shows only the composer
 - Custom CSS, export, import and reset
 

@@ -1,12 +1,12 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f6f7f7, #111414);
-  --card: light-dark(#ffffff, #1a1f1f);
-  --line: light-dark(#e2e6e5, #2a3130);
-  --text: light-dark(#141918, #eef2f1);
-  --muted: light-dark(#5d6967, #94a3a0);
-  --accent: light-dark(#0b7a6b, #4fc9b4);
-  --track: light-dark(#c3cbc9, #43504d);
+  --bg: light-dark(#f5f7fb, #0a1020);
+  --card: light-dark(#ffffff, #111a30);
+  --line: light-dark(#dde3ee, #223052);
+  --text: light-dark(#101a33, #edf1fb);
+  --muted: light-dark(#55617d, #93a1c2);
+  --accent: light-dark(#1e3a8a, #2342a0);
+  --track: light-dark(#bcc6da, #3a4256);
 }
 * { box-sizing: border-box; }
 html { width: 360px; }
@@ -83,13 +83,14 @@ input[type="range"] { width: 100%; margin: 4px 0; accent-color: var(--accent); }
 .choice label { cursor: pointer; }
 .choice input { position: absolute; opacity: 0; }
 .choice span { display: block; padding: 4px 10px; font-size: 13px; text-transform: capitalize; }
-.choice input:checked + span { background: var(--accent); color: light-dark(#fff, #0b1413); }
+.choice input:checked + span { background: var(--accent); color: #fff; }
 .chips-label { margin: 8px 0 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; }
 .chips label { cursor: pointer; }
 .chips input { position: absolute; opacity: 0; }
 .chips span { display: block; padding: 4px 10px; border: 1px solid var(--line); font-size: 13px; }
-.chips input:checked + span { color: var(--muted); text-decoration: line-through; background: var(--bg); }
+.chips span { color: var(--muted); text-decoration: line-through; }
+.chips input:checked + span { color: #fff; text-decoration: none; background: var(--accent); border-color: var(--accent); }
 textarea {
   width: 100%;
   min-height: 96px;

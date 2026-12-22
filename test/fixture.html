@@ -4,6 +4,8 @@
   <head>
     <title>(3) Home / X</title>
     <style>
+      #rail { width: 72px; }
+      nav { display: flex; flex-direction: column; }
       .frame { display: grid; grid-template-columns: 256px 600px 1fr; }
     </style>
   </head>
@@ -15,7 +17,7 @@
             <div><a href="/home">X</a></div>
             <div data-rail-overflow>
               <nav>
-                <a href="/home">Home</a><a href="/explore">Explore</a><a href="/i/grok">Grok</a><a href="/i/money">Money</a>
+                <a href="/home">Home</a><a href="/explore">Explore</a><a href="/i/grok">Grok</a><a href="/i/money" aria-label="Money">Money</a><a href="/i/new_thing" aria-label="New thing">New thing</a><a href="/someone"><svg data-icon="icon-person"></svg>Profile</a><button>More</button>
               </nav>
               <a id="sidebar-compose-post" href="/compose/post">Post</a>
             </div>

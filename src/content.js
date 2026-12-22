@@ -1,7 +1,9 @@
 (() => {
-  const { defaults, clean, tokens } = globalThis.Calm;
+  const { defaults, clean, tokens, removedCss } = globalThis.Calm;
   const root = document.documentElement;
   let state = { ...defaults, enabled: false };
+
+  globalThis.Calm.getState = () => state;
 
   const AD =
     'main li[data-index]:is(:has([id$="-promoted"]), :has(article div > a:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"]))';
@@ -19,9 +21,9 @@
     if (root.style.getPropertyValue("--calm-width") !== width) root.style.setProperty("--calm-width", width);
   };
 
-  const applyCustomCss = () => {
+  const applyStyles = () => {
     let style = document.getElementById("calm-custom");
-    const css = state.enabled ? state.customCss : "";
+    const css = state.enabled ? [removedCss(state.removed), state.customCss].filter(Boolean).join("\n") : "";
     if (!css) return style?.remove();
     if (!style) {
       style = Object.assign(document.createElement("style"), { id: "calm-custom" });
@@ -76,7 +78,7 @@
 
   const refresh = () => {
     apply();
-    applyCustomCss();
+    applyStyles();
     tick();
   };
 

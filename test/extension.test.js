@@ -73,8 +73,6 @@ test("options apply live, without a reload", async () => {
     "hide-likes": '[data-engagement-action="like"] span',
     "hide-search": "form[role=search]",
     "hide-post-button": "#sidebar-compose-post",
-    "nav-grok": 'nav a[href="/i/grok"]',
-    "nav-money": 'nav a[href="/i/money"]',
     zen: "#post",
   };
   for (const [id, selector] of Object.entries(cases)) {
@@ -84,6 +82,24 @@ test("options apply live, without a reload", async () => {
     await set({ [id]: false });
     assert.equal(await visible(selector), true, `${id} off`);
   }
+});
+
+test("side items can be removed on the page, and undone", async () => {
+  for (const selector of ['nav a[href="/i/money"]', 'nav a[href="/i/new_thing"]', 'nav a[href="/someone"]', "nav button"]) {
+    await page.hover(selector);
+    await page.click("calm-remove #x");
+    await page.waitForTimeout(250);
+    assert.equal(await visible(selector), false, selector);
+  }
+  assert.deepEqual((await worker.evaluate(() => chrome.storage.local.get("removed"))).removed, ["/i/money", "/i/new_thing", "profile", "more"]);
+  assert.equal(await visible('nav a[href="/home"]'), true);
+  await page.click("calm-remove #undo");
+  await page.waitForTimeout(250);
+  assert.equal(await visible("nav button"), true);
+  await page.hover("form[role=search]");
+  await page.click("calm-remove #x");
+  await page.waitForTimeout(250);
+  assert.equal(await visible("form[role=search]"), false);
 });
 
 test("the title count is hidden without a rewrite loop", async () => {

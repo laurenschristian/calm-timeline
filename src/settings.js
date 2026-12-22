@@ -1,6 +1,31 @@
 // Shared by the content script and the popup. A boolean that is on becomes a token in <html data-calm>.
 (() => {
-  const nav = (id, label) => ({ id, label, type: "chip", value: false });
+  // Side links by path. Profile and More have no fixed path, so they get a name.
+  const links = [
+    ["/home", "Home"],
+    ["/explore", "Explore"],
+    ["/notifications", "Notifications"],
+    ["/i/chat", "Chat"],
+    ["/i/calls", "Calls"],
+    ["/i/grok", "Grok"],
+    ["/i/money", "Money"],
+    ["/i/history", "History"],
+    ["/i/jf/creators/studio", "Creator Studio"],
+    ["/compose/articles", "Articles"],
+    ["/i/premium_sign_up", "Premium"],
+    ["/follower_requests", "Follower requests"],
+    ["profile", "Profile"],
+    ["more", "More"],
+  ];
+
+  const PROFILE = 'a:has(svg[data-icon="icon-person"]):not([href="/follower_requests"])';
+  const itemKey = (el) => (el.matches("button") ? "more" : el.matches(PROFILE) ? "profile" : el.getAttribute("href"));
+  const validKey = (key) => typeof key === "string" && /^(profile|more|\/[\w/-]+)$/.test(key);
+  const removedCss = (keys) =>
+    keys
+      .map((key) => (key === "profile" ? PROFILE : key === "more" ? "button" : `a[href="${key}"]`))
+      .map((selector) => `[data-rail-overflow] nav > ${selector} { display: none !important; }`)
+      .join("\n");
 
   const groups = [
     {
@@ -43,26 +68,13 @@
       title: "Navigation",
       items: [
         { id: "labels", label: "Labels", type: "choice", options: ["always", "hover", "never"], value: "hover" },
-        { id: "nav-center", label: "Center vertically", value: false },
+        { id: "nav-center", label: "Center vertically", value: true },
+        { id: "remove-buttons", label: "Remove buttons on hover", hint: "Point at a side item, then click the ×", value: true },
         { id: "hide-logo", label: "Hide the X logo", value: false },
         { id: "hide-badges", label: "Hide unread badges", value: false },
         { id: "hide-post-button", label: "Hide the Post button", value: false },
       ],
-      chipsLabel: "Hide these links",
-      chips: [
-        nav("nav-home", "Home"),
-        nav("nav-explore", "Explore"),
-        nav("nav-notifications", "Notifications"),
-        nav("nav-chat", "Chat"),
-        nav("nav-grok", "Grok"),
-        nav("nav-premium", "Premium"),
-        nav("nav-bookmarks", "History and bookmarks"),
-        nav("nav-calls", "Calls"),
-        nav("nav-money", "Money"),
-        nav("nav-articles", "Articles"),
-        nav("nav-studio", "Creator Studio"),
-        nav("nav-profile", "Profile"),
-      ],
+      links: true,
     },
     {
       title: "Page",
@@ -74,11 +86,12 @@
     },
   ];
 
-  const items = groups.flatMap((g) => [...g.items, ...(g.chips ?? [])]);
-  const defaults = { enabled: true, customCss: "", ...Object.fromEntries(items.map((i) => [i.id, i.value])) };
+  const items = groups.flatMap((g) => g.items);
+  const defaults = { enabled: true, customCss: "", removed: [], ...Object.fromEntries(items.map((i) => [i.id, i.value])) };
 
   const valid = (id, value) => {
     if (id === "enabled") return typeof value === "boolean";
+    if (id === "removed") return Array.isArray(value) && value.every(validKey);
     if (id === "customCss") return typeof value === "string";
     const item = items.find((i) => i.id === id);
     if (!item) return false;
@@ -92,5 +105,5 @@
   const tokens = (s) =>
     s.enabled ? ["on", ...items.filter((i) => s[i.id] === true).map((i) => i.id), `labels-${s.labels}`].join(" ") : "";
 
-  globalThis.Calm = { groups, items, defaults, clean, tokens };
+  globalThis.Calm = { groups, links, defaults, clean, tokens, itemKey, removedCss };
 })();

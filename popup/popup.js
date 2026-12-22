@@ -1,4 +1,4 @@
-const { groups, defaults, clean } = globalThis.Calm;
+const { groups, links, defaults, clean } = globalThis.Calm;
 const $ = (id) => document.getElementById(id);
 let state = { ...defaults };
 
@@ -50,6 +50,19 @@ const row = (item) => {
   return el("label", { className: "row" }, text(item), toggle(item, "switch"));
 };
 
+const sideLinks = () => {
+  const known = links.map(([key]) => key);
+  const all = [...links, ...state.removed.filter((key) => !known.includes(key)).map((key) => [key, key])];
+  const chips = all.map(([key, label]) => {
+    const input = el("input", { type: "checkbox", checked: !state.removed.includes(key) });
+    input.addEventListener("change", () =>
+      save({ removed: input.checked ? state.removed.filter((k) => k !== key) : [...state.removed, key] }),
+    );
+    return el("label", {}, input, el("span", { textContent: label }));
+  });
+  return [el("p", { className: "chips-label", textContent: "Side links to show" }), el("div", { className: "chips" }, ...chips)];
+};
+
 const render = () => {
   const open = new Set([...document.querySelectorAll("details[open]")].map((d) => d.id));
   const first = !$("groups").childElementCount;
@@ -58,10 +71,7 @@ const render = () => {
   $("groups").replaceChildren(
     ...groups.map((group) => {
       const rows = el("div", { className: "rows" }, ...group.items.map(row));
-      if (group.chips) {
-        const chips = group.chips.map((c) => el("label", {}, toggle(c), el("span", { textContent: c.label })));
-        rows.append(el("p", { className: "chips-label", textContent: group.chipsLabel }), el("div", { className: "chips" }, ...chips));
-      }
+      if (group.links) rows.append(...sideLinks());
       const isOpen = first ? !!group.open : open.has(group.title);
       return el("details", { id: group.title, open: isOpen }, el("summary", { textContent: group.title }), rows);
     }),

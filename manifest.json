@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Calm Timeline",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A quieter X: no ads, no clutter, a timeline at the width you like.",
   "minimum_chrome_version": "123",
   "permissions": ["storage"],
@@ -18,7 +18,7 @@
     {
       "matches": ["https://x.com/*", "https://twitter.com/*", "https://mobile.x.com/*"],
       "css": ["src/calm.css"],
-      "js": ["src/settings.js", "src/content.js"],
+      "js": ["src/settings.js", "src/content.js", "src/remove.js"],
       "run_at": "document_start"
     }
   ]
