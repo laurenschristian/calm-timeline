@@ -10,7 +10,8 @@ const el = (tag, props = {}, ...children) => {
 
 const save = async (patch) => {
   Object.assign(state, patch);
-  $("groups").classList.toggle("off", !state.enabled);
+  document.body.classList.toggle("off", !state.enabled);
+  preview();
   await chrome.storage.local.set(patch);
   setTimeout(showStatus, 150);
 };
@@ -21,6 +22,10 @@ const text = (item) => {
   return span;
 };
 
+// The lowest step of an "off at min" slider means off, stored as 0.
+const read = (input, item) => (item.offAtMin && Number(input.value) === item.min ? 0 : Number(input.value));
+const shown = (value, item) => (item.offAtMin && value === 0 ? "Browser default" : value + item.unit);
+
 const toggle = (item, className) => {
   const input = el("input", { type: "checkbox", id: item.id, className, checked: state[item.id] });
   input.addEventListener("change", () => save({ [item.id]: input.checked }));
@@ -29,13 +34,15 @@ const toggle = (item, className) => {
 
 const row = (item) => {
   if (item.type === "range") {
-    const value = el("span", { className: "value", textContent: state[item.id] + item.unit });
+    const value = el("span", { className: "value", textContent: shown(state[item.id], item) });
     const input = el("input", { type: "range", id: item.id, min: item.min, max: item.max, step: item.step });
     input.value = state[item.id];
     input.addEventListener("input", () => {
-      value.textContent = input.value + item.unit;
-      save({ [item.id]: Number(input.value) });
+      value.textContent = shown(read(input, item), item);
+      if (item.id !== "zoom") save({ [item.id]: Number(input.value) });
     });
+    // Zoom moves the page under the user, so it waits until the slider is released.
+    if (item.id === "zoom") input.addEventListener("change", () => save({ zoom: read(input, item) }));
     return el("label", { className: "range" }, el("span", { className: "row" }, text(item), value), input);
   }
   if (item.type === "choice") {
@@ -43,7 +50,7 @@ const row = (item) => {
     for (const option of item.options) {
       const input = el("input", { type: "radio", name: item.id, value: option, checked: state[item.id] === option });
       input.addEventListener("change", () => save({ [item.id]: option }));
-      choice.append(el("label", {}, input, el("span", { textContent: option })));
+      choice.append(el("label", {}, input, el("span", { textContent: option.replace("-", " ") })));
     }
     return el("div", { className: "row" }, text(item), choice);
   }
@@ -63,27 +70,62 @@ const sideLinks = () => {
   return [el("p", { className: "chips-label", textContent: "Side links to show" }), el("div", { className: "chips" }, ...chips)];
 };
 
-const render = () => {
-  const open = new Set([...document.querySelectorAll("details[open]")].map((d) => d.id));
-  const first = !$("groups").childElementCount;
-  $("enabled").checked = state.enabled;
-  $("groups").classList.toggle("off", !state.enabled);
-  $("groups").replaceChildren(
-    ...groups.map((group) => {
-      const rows = el("div", { className: "rows" }, ...group.items.map(row));
-      if (group.links) rows.append(...sideLinks());
-      const isOpen = first ? !!group.open : open.has(group.title);
-      return el("details", { id: group.title, open: isOpen }, el("summary", { textContent: group.title }), rows);
-    }),
-    customCss(open.has("css")),
-  );
+const customCss = () => {
+  const area = el("textarea", { value: state.customCss, spellcheck: false, placeholder: "main { font-size: 17px }", ariaLabel: "Custom CSS" });
+  area.addEventListener("input", () => save({ customCss: area.value }));
+  return [el("p", { className: "chips-label", textContent: "Custom CSS" }), area];
 };
 
-const customCss = (open) => {
-  const area = el("textarea", { value: state.customCss, spellcheck: false, ariaLabel: "Custom CSS" });
-  area.addEventListener("input", () => save({ customCss: area.value }));
-  return el("details", { id: "css", open }, el("summary", { textContent: "Custom CSS" }), el("div", { className: "rows" }, area));
+let active = localStorage.tab ?? groups[0].title;
+
+const select = (title) => {
+  active = localStorage.tab = title;
+  render();
 };
+
+const preview = () => {
+  const { enabled, center, labels } = state;
+  const on = (id) => enabled && state[id];
+  const box = $("preview");
+  box.classList.toggle("center", enabled && center);
+  box.classList.toggle("wide-rail", !enabled || labels === "always");
+  box.classList.toggle("rail-middle", on("nav-center"));
+  box.classList.toggle("no-side", on("hide-sidebar") && !state["keep-trends"]);
+  box.classList.toggle("no-lines", on("hide-post-borders"));
+  box.classList.toggle("no-tabs", on("hide-tabs"));
+  box.classList.toggle("zen", on("zen"));
+  box.style.setProperty("--column", (enabled && center ? state.width : 600) / 1500);
+  box.querySelector(".rail").replaceChildren(
+    ...links.slice(0, 9).filter(([key]) => !enabled || !state.removed.includes(key)).map(() => el("b")),
+  );
+  box.querySelector(".column").replaceChildren(...Array.from({ length: 5 }, () => el("b")));
+};
+
+const render = () => {
+  $("enabled").checked = state.enabled;
+  document.body.classList.toggle("off", !state.enabled);
+  $("tabs").replaceChildren(
+    ...groups.map(({ title }) => {
+      const tab = el("button", { type: "button", role: "tab", textContent: title, ariaSelected: String(title === active) });
+      tab.addEventListener("click", () => {
+        select(title);
+        $("tabs").querySelector('[aria-selected="true"]').focus();
+      });
+      return tab;
+    }),
+  );
+  const group = groups.find((g) => g.title === active) ?? groups[0];
+  $("panel").replaceChildren(...group.items.map(row), ...(group.links ? sideLinks() : []), ...(group.title === "Page" ? customCss() : []));
+  preview();
+};
+
+$("tabs").addEventListener("keydown", (e) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!step) return;
+  const at = groups.findIndex((g) => g.title === active);
+  select(groups[(at + step + groups.length) % groups.length].title);
+  $("tabs").querySelector('[aria-selected="true"]').focus();
+});
 
 const showStatus = async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

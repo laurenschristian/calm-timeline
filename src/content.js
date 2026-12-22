@@ -8,7 +8,6 @@
   const AD =
     'main li[data-index]:is(:has([id$="-promoted"]), :has(article div > a:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"]))';
   const LAYOUT = "[data-rail-overflow] nav";
-  const FOLLOWING = 'main header [data-pinned-timeline="following"]';
 
   const setAttr = (name, value) => {
     if (root.getAttribute(name) !== value) root.setAttribute(name, value);
@@ -32,25 +31,25 @@
     if (style.textContent !== css) style.textContent = css;
   };
 
-  // X opens For You on each load and ignores clicks until it is ready, so retry until Following is active.
+  // X ignores clicks until it is ready, so retry until the chosen timeline is active.
   // A real click or key press by the user ends this: their choice wins.
   let tries = 0;
-  let followingDone = false;
-  const openFollowing = () => {
-    if (followingDone || !state.enabled || !state.following || location.pathname !== "/home") return;
-    const tab = document.querySelector(FOLLOWING);
+  let startDone = false;
+  const openStart = () => {
+    if (startDone || !state.enabled || location.pathname !== "/home") return;
+    const tab = document.querySelector(`main header [data-pinned-timeline="${state.start}"]`);
     if (tab?.getAttribute("aria-selected") === "true" || tries >= 20) {
-      followingDone = true;
+      startDone = true;
       return;
     }
     if (tab) {
       tries++;
       tab.click();
     }
-    setTimeout(openFollowing, 400);
+    setTimeout(openStart, 400);
   };
   for (const type of ["pointerdown", "keydown"]) {
-    addEventListener(type, (e) => (followingDone ||= e.isTrusted), { capture: true, passive: true });
+    addEventListener(type, (e) => (startDone ||= e.isTrusted), { capture: true, passive: true });
   }
 
   // X restores its own title at once, so a rewrite loops forever. The browser shows the first <title>,
@@ -88,6 +87,7 @@
       Object.assign(state, newValue === undefined ? { [id]: defaults[id] } : clean({ [id]: newValue }));
     }
     refresh();
+    if (("zoom" in changes || "enabled" in changes) && !document.hidden) chrome.runtime.sendMessage("zoom").catch(() => {});
   });
 
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
@@ -98,7 +98,8 @@
   chrome.storage.local.get(null).then((stored) => {
     state = { ...defaults, ...clean(stored) };
     refresh();
-    openFollowing();
+    chrome.runtime.sendMessage("zoom").catch(() => {});
+    openStart();
     new MutationObserver(tick).observe(root, { childList: true, subtree: true });
   });
 })();

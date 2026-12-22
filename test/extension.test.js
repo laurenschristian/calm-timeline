@@ -57,6 +57,13 @@ test("Following opens once X is ready, and the user can switch back", async () =
   assert.equal(await following.count(), 0);
 });
 
+test("For you stays open when it is the chosen start", async () => {
+  await set({ start: "for-you" });
+  await page.reload();
+  await page.waitForTimeout(1800);
+  assert.equal(await page.locator('[data-pinned-timeline="for-you"]').getAttribute("aria-selected"), "true");
+});
+
 test("the timeline is centered at the chosen width", async () => {
   for (const width of [600, 700, 900]) {
     await set({ width });
@@ -113,6 +120,19 @@ test("the title count is hidden without a rewrite loop", async () => {
   assert.equal(await page.evaluate(() => window.changes), 0);
   await set({ "hide-title-count": false });
   assert.equal(await page.title(), "(3) Home / X");
+});
+
+test("page zoom applies once and leaves later changes alone", async () => {
+  const zoom = () => worker.evaluate(async () => chrome.tabs.getZoom((await chrome.tabs.query({ active: true }))[0].id));
+  await page.bringToFront();
+  await set({ zoom: 200 });
+  assert.equal(await zoom(), 2);
+  await worker.evaluate(async () => chrome.tabs.setZoom((await chrome.tabs.query({ active: true }))[0].id, 1.5));
+  await page.reload();
+  await page.waitForTimeout(400);
+  assert.equal(await zoom(), 1.5);
+  await set({ zoom: 0 });
+  assert.equal(await zoom(), 1);
 });
 
 test("custom CSS applies, and pause restores the page", async () => {

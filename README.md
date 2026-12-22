@@ -4,12 +4,12 @@ A quieter X. No ads, no clutter, and a timeline at the width you like.
 
 X rewrote its web app in 2026, and many older cleanup extensions stopped working because the page parts they looked for are gone. Calm Timeline is written for the new app.
 
-<img src="docs/popup.png" width="360" alt="The Calm Timeline popup with its timeline options" />
+<img src="docs/popup.png" width="380" alt="The Calm Timeline popup with its timeline options" />
 
 ## What it does
 
 - Hides ads and follow or topic suggestions
-- Opens on Following, not For you
+- Opens on Following or For you, your choice
 - Centers the timeline, from 600 to 1000 px wide
 - Hides the right sidebar (you can keep trends or search)
 - Hides view, reply, repost, like and follower counts, each with its own switch
@@ -17,6 +17,7 @@ X rewrote its web app in 2026, and many older cleanup extensions stopped working
 - Removes any side item: point at it and click the ×. Undo is right there, and the popup brings items back
 - Centers the navigation, and shows its labels always, on hover or never
 - Zen writer: Home shows only the composer
+- Page zoom for X, set once
 - Custom CSS, export, import and reset
 
 Changes apply at once, with no reload. `Alt+Shift+C` turns everything off and on.

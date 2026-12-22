@@ -30,11 +30,10 @@
   const groups = [
     {
       title: "Timeline",
-      open: true,
       items: [
         { id: "center", label: "Center the timeline", value: true },
         { id: "width", label: "Timeline width", type: "range", min: 600, max: 1000, step: 50, unit: "px", value: 700 },
-        { id: "following", label: "Open on Following", value: true },
+        { id: "start", label: "Open on", type: "choice", options: ["for-you", "following"], value: "following" },
         { id: "hide-ads", label: "Hide ads", value: true },
         { id: "hide-suggestions", label: "Hide follow and topic suggestions", value: true },
         { id: "hide-tabs", label: "Hide timeline tabs", value: false },
@@ -46,7 +45,6 @@
     },
     {
       title: "Posts",
-      open: true,
       items: [
         { id: "hide-views", label: "Hide view counts", value: true },
         { id: "hide-replies", label: "Hide reply counts", value: false },
@@ -57,7 +55,7 @@
       ],
     },
     {
-      title: "Right sidebar",
+      title: "Sidebar",
       items: [
         { id: "hide-sidebar", label: "Hide the sidebar", value: true },
         { id: "keep-trends", label: "Keep trends", hint: "Needs a window of 1265 px or more", value: false },
@@ -65,7 +63,7 @@
       ],
     },
     {
-      title: "Navigation",
+      title: "Links",
       items: [
         { id: "labels", label: "Labels", type: "choice", options: ["always", "hover", "never"], value: "hover" },
         { id: "nav-center", label: "Center vertically", value: true },
@@ -79,6 +77,7 @@
     {
       title: "Page",
       items: [
+        { id: "zoom", label: "Page zoom", type: "range", min: 75, max: 300, step: 25, unit: "%", offAtMin: true, value: 0 },
         { id: "hide-grok-dock", label: "Hide the Grok launcher", value: true },
         { id: "hide-chat-dock", label: "Hide the chat launcher", value: true },
         { id: "hide-title-count", label: "Hide the count in the tab title", value: false },
@@ -95,6 +94,7 @@
     if (id === "customCss") return typeof value === "string";
     const item = items.find((i) => i.id === id);
     if (!item) return false;
+    if (item.offAtMin && value === 0) return true;
     if (item.type === "range") return Number.isFinite(value) && value >= item.min && value <= item.max;
     if (item.type === "choice") return item.options.includes(value);
     return typeof value === "boolean";

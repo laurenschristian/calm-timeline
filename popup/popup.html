@@ -7,13 +7,16 @@
   </head>
   <body>
     <header>
+      <img src="../icons/48.png" width="28" height="28" alt="" />
       <div>
         <h1>Calm Timeline</h1>
         <p id="status" role="status">Checking this tab</p>
       </div>
       <input type="checkbox" class="switch" id="enabled" aria-label="Calm Timeline on or off" />
     </header>
-    <main id="groups"></main>
+    <div id="preview" aria-hidden="true"><i class="rail"></i><i class="column"></i><i class="side"></i></div>
+    <nav id="tabs" role="tablist" aria-label="Sections"></nav>
+    <main id="panel" role="tabpanel"></main>
     <footer>
       <button type="button" id="export">Export</button>
       <button type="button" id="import">Import</button>
