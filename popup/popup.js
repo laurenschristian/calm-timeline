@@ -45,6 +45,12 @@ const row = (item) => {
     if (item.id === "zoom") input.addEventListener("change", () => save({ zoom: read(input, item) }));
     return el("label", { className: "range" }, el("span", { className: "row" }, text(item), value), input);
   }
+  if (item.type === "text") {
+    const area = el("textarea", { id: item.id, value: state[item.id], placeholder: item.placeholder, spellcheck: false, rows: 5 });
+    area.classList.toggle("code", !!item.code);
+    area.addEventListener("input", () => save({ [item.id]: area.value }));
+    return el("label", { className: "text" }, text(item), area);
+  }
   if (item.type === "choice") {
     const choice = el("div", { className: "choice", role: "radiogroup", ariaLabel: item.label });
     for (const option of item.options) {
@@ -68,12 +74,6 @@ const sideLinks = () => {
     return el("label", {}, input, el("span", { textContent: label }));
   });
   return [el("p", { className: "chips-label", textContent: "Side links to show" }), el("div", { className: "chips" }, ...chips)];
-};
-
-const customCss = () => {
-  const area = el("textarea", { value: state.customCss, spellcheck: false, placeholder: "main { font-size: 17px }", ariaLabel: "Custom CSS" });
-  area.addEventListener("input", () => save({ customCss: area.value }));
-  return [el("p", { className: "chips-label", textContent: "Custom CSS" }), area];
 };
 
 let active = localStorage.tab ?? groups[0].title;
@@ -115,7 +115,7 @@ const render = () => {
     }),
   );
   const group = groups.find((g) => g.title === active) ?? groups[0];
-  $("panel").replaceChildren(...group.items.map(row), ...(group.links ? sideLinks() : []), ...(group.title === "Page" ? customCss() : []));
+  $("panel").replaceChildren(...group.items.map(row), ...(group.links ? sideLinks() : []));
   preview();
 };
 
@@ -136,9 +136,7 @@ const showStatus = async () => {
       ? "Paused"
       : !report.known
         ? "X changed its layout. Some options may not work."
-        : report.ads
-          ? `Active. Ads hidden on this page: ${report.ads}`
-          : "Active on this tab";
+        : ["Active", report.ads && `ads hidden: ${report.ads}`, report.muted && `posts muted: ${report.muted}`].filter(Boolean).join(", ");
 };
 
 $("enabled").addEventListener("change", (e) => save({ enabled: e.target.checked }));

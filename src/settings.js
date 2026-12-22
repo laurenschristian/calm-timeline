@@ -44,6 +44,22 @@
       ],
     },
     {
+      title: "Filter",
+      items: [
+        { id: "no-reposts", label: "Hide reposts", hint: "On Home", value: false },
+        { id: "no-replies", label: "Hide replies", hint: "On Home", value: false },
+        { id: "no-videos", label: "Hide posts with video or GIF", hint: "On Home, quoted posts too", value: false },
+        {
+          id: "mutedWords",
+          label: "Mute words",
+          hint: "One per line. Matches names and quoted posts. End with * to match longer words.",
+          type: "text",
+          placeholder: "crypto\nworld cup\n@someone\npolitic*",
+          value: "",
+        },
+      ],
+    },
+    {
       title: "Posts",
       items: [
         { id: "hide-views", label: "Hide view counts", value: true },
@@ -81,29 +97,42 @@
         { id: "hide-grok-dock", label: "Hide the Grok launcher", value: true },
         { id: "hide-chat-dock", label: "Hide the chat launcher", value: true },
         { id: "hide-title-count", label: "Hide the count in the tab title", value: false },
+        { id: "customCss", label: "Custom CSS", type: "text", code: true, placeholder: "main { font-size: 17px }", value: "" },
       ],
     },
   ];
 
   const items = groups.flatMap((g) => g.items);
-  const defaults = { enabled: true, customCss: "", removed: [], ...Object.fromEntries(items.map((i) => [i.id, i.value])) };
+  const defaults = { enabled: true, removed: [], ...Object.fromEntries(items.map((i) => [i.id, i.value])) };
 
   const valid = (id, value) => {
     if (id === "enabled") return typeof value === "boolean";
     if (id === "removed") return Array.isArray(value) && value.every(validKey);
-    if (id === "customCss") return typeof value === "string";
     const item = items.find((i) => i.id === id);
     if (!item) return false;
     if (item.offAtMin && value === 0) return true;
     if (item.type === "range") return Number.isFinite(value) && value >= item.min && value <= item.max;
+    if (item.type === "text") return typeof value === "string";
     if (item.type === "choice") return item.options.includes(value);
     return typeof value === "boolean";
   };
 
   const clean = (raw) => Object.fromEntries(Object.entries(raw ?? {}).filter(([id, value]) => valid(id, value)));
 
+  // Whole words, any case. JavaScript's \\b only knows ASCII, so the edges use Unicode letters and digits.
+  const wordFilter = (text) => {
+    const words = text.normalize("NFC").split("\n").map((w) => w.trim().replace(/\s+/g, " ")).filter((w) => /[^\s*]/.test(w));
+    if (!words.length) return null;
+    const patterns = words.map((word) => {
+      const open = word.endsWith("*");
+      const body = word.replace(/\*+$/, "").replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
+      return open ? body : `${body}(?![\\p{L}\\p{N}_])`;
+    });
+    return new RegExp(`(?<![\\p{L}\\p{N}_])(?:${patterns.join("|")})`, "iu");
+  };
+
   const tokens = (s) =>
     s.enabled ? ["on", ...items.filter((i) => s[i.id] === true).map((i) => i.id), `labels-${s.labels}`].join(" ") : "";
 
-  globalThis.Calm = { groups, links, defaults, clean, tokens, itemKey, removedCss };
+  globalThis.Calm = { groups, links, defaults, clean, tokens, itemKey, removedCss, wordFilter };
 })();

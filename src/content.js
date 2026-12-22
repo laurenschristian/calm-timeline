@@ -1,5 +1,5 @@
 (() => {
-  const { defaults, clean, tokens, removedCss } = globalThis.Calm;
+  const { defaults, clean, tokens, removedCss, wordFilter } = globalThis.Calm;
   const root = document.documentElement;
   let state = { ...defaults, enabled: false };
 
@@ -29,6 +29,42 @@
       (document.head ?? root).append(style);
     }
     if (style.textContent !== css) style.textContent = css;
+  };
+
+  let filter = null;
+  let filterText = "";
+  let checked = new WeakMap();
+  const muted = new Set();
+
+  const postText = (post) => {
+    const parts = post.querySelectorAll('[id$="-social"], [id$="-author"], [id$="-text"], [id$="-attachments"]');
+    const out = [];
+    for (const part of parts) {
+      const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) out.push(walker.currentNode.data);
+    }
+    return out.join(" ").normalize("NFC").replace(/\s+/g, " ");
+  };
+
+  // Runs before paint: the list keeps the first height it measures, so a late mute would leave a gap.
+  const mute = () => {
+    if (state.mutedWords !== filterText) {
+      filterText = state.mutedWords;
+      filter = wordFilter(filterText);
+      checked = new WeakMap();
+      muted.clear();
+      if (!filter) document.querySelectorAll("li[data-calm-muted]").forEach((li) => li.removeAttribute("data-calm-muted"));
+    }
+    if (!filter) return;
+    for (const li of document.querySelectorAll("main li[data-index]")) {
+      const href = li.querySelector('[role="article"][data-href]')?.dataset.href;
+      const text = href && href !== location.pathname ? postText(li) : "";
+      if (checked.get(li) === text) continue;
+      checked.set(li, text);
+      const hit = filter.test(text);
+      li.toggleAttribute("data-calm-muted", hit);
+      if (hit) muted.add(href);
+    }
   };
 
   // X ignores clicks until it is ready, so retry until the chosen timeline is active.
@@ -77,6 +113,7 @@
 
   const refresh = () => {
     apply();
+    mute();
     applyStyles();
     tick();
   };
@@ -92,7 +129,7 @@
 
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     if (message !== "status") return;
-    reply({ known: !!document.querySelector(LAYOUT), ads: state["hide-ads"] ? document.querySelectorAll(AD).length : 0 });
+    reply({ muted: muted.size, known: !!document.querySelector(LAYOUT), ads: state["hide-ads"] ? document.querySelectorAll(AD).length : 0 });
   });
 
   chrome.storage.local.get(null).then((stored) => {
@@ -100,6 +137,9 @@
     refresh();
     chrome.runtime.sendMessage("zoom").catch(() => {});
     openStart();
-    new MutationObserver(tick).observe(root, { childList: true, subtree: true });
+    new MutationObserver(() => {
+      mute();
+      tick();
+    }).observe(root, { childList: true, subtree: true });
   });
 })();

@@ -22,7 +22,7 @@ before(async () => {
     viewport: { width: 1500, height: 900 },
     args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`],
   });
-  await context.route("https://x.com/**", (route) => route.fulfill({ contentType: "text/html", body: fixture }));
+  await context.route("https://x.com/**", (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: fixture }));
   worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
   const popup = await context.newPage();
   await popup.goto(worker.url().replace("src/background.js", "popup/popup.html"));
@@ -120,6 +120,45 @@ test("the title count is hidden without a rewrite loop", async () => {
   assert.equal(await page.evaluate(() => window.changes), 0);
   await set({ "hide-title-count": false });
   assert.equal(await page.title(), "(3) Home / X");
+});
+
+test("reposts, replies and videos can be hidden on Home only", async () => {
+  const cases = { "no-reposts": "#repost", "no-replies": "#reply", "no-videos": "#video" };
+  for (const [id, selector] of Object.entries(cases)) {
+    assert.ok((await height(selector)) > 1, `${id} before`);
+    await set({ [id]: true });
+    assert.equal(await height(selector), 1, id);
+  }
+  assert.ok((await height("#post")) > 1);
+  await page.goto("https://x.com/someone");
+  await page.waitForTimeout(300);
+  for (const selector of Object.values(cases)) assert.ok((await height(selector)) > 1, `${selector} on a profile`);
+});
+
+test("muted words match whole words, phrases, names and accents", async () => {
+  const cases = { cup: 1, "WORLD  cup": 1, "@catlee": 1, "politic*": 1, "été": 1, "well-known": 0, "is on.": 1, politic: 0, "@cat": 0, "ét": 0, "c.p": 0, "*": 0, "": 0 };
+  for (const [mutedWords, hit] of Object.entries(cases)) {
+    await set({ mutedWords });
+    assert.equal((await height("#word")) === 1, !!hit, `"${mutedWords}"`);
+  }
+  await set({ mutedWords: "nothing\ngarden" });
+  assert.equal(await height("#repost"), 1);
+  await page.evaluate(() => {
+    const li = document.querySelector("#word").cloneNode(true);
+    Object.assign(li, { id: "late" }).querySelector("[id$='-text']").textContent = "A garden";
+    document.querySelector("ul").append(li);
+    return new Promise((done) => requestAnimationFrame(() => done((window.first = li.offsetHeight))));
+  });
+  assert.equal(await page.evaluate(() => window.first), 1, "muted before the first paint");
+  await set({ enabled: false });
+  assert.ok((await height("#repost")) > 1);
+});
+
+test("an opened post stays visible even when it has a muted word", async () => {
+  await set({ mutedWords: "cup" });
+  await page.goto("https://x.com/a/status/7");
+  await page.waitForTimeout(300);
+  assert.ok((await height("#word")) > 1);
 });
 
 test("page zoom applies once and leaves later changes alone", async () => {

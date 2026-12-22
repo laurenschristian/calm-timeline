@@ -9,6 +9,8 @@ X rewrote its web app in 2026, and many older cleanup extensions stopped working
 ## What it does
 
 - Hides ads and follow or topic suggestions
+- Mutes words, phrases and names, and shows how many posts it muted
+- Hides reposts, replies, or posts with video on Home
 - Opens on Following or For you, your choice
 - Centers the timeline, from 600 to 1000 px wide
 - Hides the right sidebar (you can keep trends or search)

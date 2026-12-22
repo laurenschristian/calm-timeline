@@ -3,6 +3,10 @@
 /* Ads have a "-promoted" label, or a plain link before the More button where posts have a timestamp link.
    The list keeps the first measured height, so items collapse to 1px. 0px triggers a 400px estimate. */
 html[data-calm~="hide-ads"] main li[data-index]:is(:has([id$="-promoted"]), :has(article div > a:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"])),
+html[data-calm~="on"] main li[data-calm-muted],
+html[data-calm~="no-reposts"][data-calm-page="home"] main li[data-index]:has([id$="-social"] svg[data-icon^="icon-repost"]),
+html[data-calm~="no-replies"][data-calm-page="home"] main li[data-index]:has([id$="-reply"]),
+html[data-calm~="no-videos"][data-calm-page="home"] main li[data-index]:has(video),
 html[data-calm~="hide-suggestions"] main li[data-index]:has([data-who-to-follow], a[href^="/i/topics/"], a[href^="/i/connect_people"]) {
   height: 1px !important;
   overflow: hidden;

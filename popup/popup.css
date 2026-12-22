@@ -52,7 +52,7 @@ h1 { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.25; }
 .no-tabs .column { padding-top: 4px; }
 .no-tabs .column::before, .zen .column b:not(:first-child) { opacity: 0; }
 
-#tabs { display: flex; margin-top: 14px; padding: 0 16px; gap: 18px; border-bottom: 1px solid var(--line); }
+#tabs { display: flex; margin-top: 14px; padding: 0 16px; gap: 16px; border-bottom: 1px solid var(--line); }
 #tabs button {
   margin-bottom: -1px;
   padding: 8px 0 9px;
@@ -101,17 +101,20 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; heigh
 .chips label { cursor: pointer; }
 .chips span { display: block; padding: 4px 10px; color: var(--muted); border: 1px solid var(--line); font-size: 13px; text-decoration: line-through; }
 .chips input:checked + span { color: var(--text); background: var(--raise); text-decoration: none; }
+.text { display: block; padding: 8px 0; }
 textarea {
   display: block;
   width: 100%;
   min-height: 84px;
+  margin-top: 8px;
   padding: 8px;
   resize: vertical;
   color: inherit;
   background: var(--raise);
   border: 1px solid var(--line);
-  font: 12px/1.5 ui-monospace, monospace;
+  font: 13px/1.5 system-ui, sans-serif;
 }
+.code { font: 12px/1.5 ui-monospace, monospace; }
 footer { display: flex; gap: 18px; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
 footer button { padding: 2px 0; color: var(--muted); background: none; border: 0; font: inherit; font-size: 13px; cursor: pointer; }
 footer button:hover { color: var(--text); }
